@@ -27,7 +27,11 @@ public class NoiseModel {
 
         double distance = Math.max(Math.hypot(dx, dy), MIN_DISTANCE);
 
-        double distanceAdjustment = 10.0 * Math.log10(
+        // Experimental finite-segment approximation: each short road piece is
+        // treated as a compact source; summing many pieces approximates a road.
+        // Unlike a long-line source's 3 dB/doubling, a finite piece uses
+        // approximately 6 dB of loss per doubling of distance.
+        double distanceAdjustment = 20.0 * Math.log10(
                 road.getReferenceDistance() / distance
         );
 
@@ -71,7 +75,7 @@ public class NoiseModel {
     public  double estimateCombinedNoiseDb(List<Road> roads, ResidentialArea area, TrafficScenario scenario, List<BarrierSegment> barriers, double barrierReductionDb) {
 
         if (roads == null || roads.isEmpty()) {
-                throw new IllegalArgumentException("at least one road is required.");
+            throw new IllegalArgumentException("at least one road is required.");
         }
 
         List<Double> contributions = new ArrayList<>();
@@ -117,7 +121,8 @@ public class NoiseModel {
         return 10.0 * Math.log10(energySum);
     }
 
-    private double[] closestPointOnRoad(Road road, double x, double y) {
+    // Package-visible so the evaluator can precompute identical road-to-area paths.
+    double[] closestPointOnRoad(Road road, double x, double y) {
         double startX = road.getStartX();
         double startY = road.getStartY();
 
