@@ -78,6 +78,16 @@ public class GeoJsonResidentialImporter {
             double levels = readLevels(properties, fallbackLevels);
             double weight = area * levels;
 
+            // Optional analysis-only weight. Original OSM geometry and level tags stay unchanged.
+            JsonNode adjustedWeight = properties.get("analysis_weight");
+            if (adjustedWeight != null) {
+                double value = adjustedWeight.asDouble(Double.NaN);
+                if (!Double.isFinite(value) || value <= 0) {
+                    throw new IllegalArgumentException("Invalid analysis_weight for " + id);
+                }
+                weight = value;
+            }
+
             areas.add(new ResidentialArea(
                     id,
                     centroid[0],

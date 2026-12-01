@@ -27,6 +27,10 @@ public class GreedySearch extends BarrierOptimizer {
             throw new IllegalArgumentException("Invalid candidate.");
         }
 
+        // Precompute fixed road contributions and which paths each candidate blocks.
+        BarrierEvaluator.PreparedEvaluation fastEvaluator = evaluator.prepare(
+                roads, areas, scenario, candidates, barrierReductionDb);
+
         List<BarrierSegment> selected = new ArrayList<>();
         double usedLength = 0;
         double currentBenefit = 0;
@@ -45,8 +49,7 @@ public class GreedySearch extends BarrierOptimizer {
                 List<BarrierSegment> trial = new ArrayList<>(selected);
                 trial.add(barrier);
 
-                double benefit = evaluator.calculateBenefit(
-                        roads, areas, scenario, trial, barrierReductionDb);
+                double benefit = fastEvaluator.calculateBenefit(trial);
 
                 double ratio = (benefit - currentBenefit)
                         / barrier.getLength();
