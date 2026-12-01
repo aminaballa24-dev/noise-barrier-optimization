@@ -79,9 +79,7 @@ public class GeoJsonRoadImporter {
 
                 double pieceLength = length / pieces;
 
-                double pieceNoiseDb = referenceNoiseDb
-                        + 10.0 * Math.log10(
-                        pieceLength / REFERENCE_DISTANCE);
+                double pieceNoiseDb = referenceNoiseDb;
 
                 for (int j = 0; j < pieces; j++) {
                     double t0 = j / (double) pieces;
