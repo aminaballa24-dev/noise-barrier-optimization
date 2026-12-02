@@ -57,4 +57,32 @@ class BarrierEvaluatorTest {
 
         assertEquals(0.0, benefit, 0.000001);
     }
+
+
+    @Test
+    void barrierOutsideNoisePathGivesZeroBenefit() {
+        Road road = new Road("R1", 0, 0, 10, 0, 60, 10);
+        ResidentialArea house =
+                new ResidentialArea("H1", 5, 15, 2.0);
+
+        TrafficScenario scenario =
+                new TrafficScenario("S1", "Normal", 1.0);
+
+        // This barrier is behind the road, away from the house.
+        BarrierSegment barrier =
+                new BarrierSegment("B1", 0, -3, 10, -3, 10);
+
+        BarrierEvaluator evaluator = new BarrierEvaluator();
+
+        double benefit = evaluator.calculateBenefit(
+                List.of(road),
+                List.of(house),
+                scenario,
+                List.of(barrier),
+                5.0
+        );
+
+        assertEquals(0.0, benefit, 0.000001);
+    }
+
 }
